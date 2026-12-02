@@ -258,7 +258,8 @@ public static class SessionSetup
         var ik = girl.GetComponent<QuestBodyIK>() ?? Undo.AddComponent<QuestBodyIK>(girl);
         EditorUtility.CopySerialized(boy, ik);
         ik.webcamLegs = legs;
-        ik.hideInFirstPerson = new Renderer[0]; // her head and body are one mesh
+        ik.hideInFirstPerson = new Renderer[0]; // her head and body are one mesh: split at start instead
+        if (girl.GetComponent<FirstPersonHeadSplit>() == null) Undo.AddComponent<FirstPersonHeadSplit>(girl);
         girl.SetActive(false);
     }
 
