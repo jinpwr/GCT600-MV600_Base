@@ -26,11 +26,11 @@ public static class PoomsaeMenu
         {
             seq = ScriptableObject.CreateInstance<PoomsaeSequence>();
             seq.clip = LoadClip();
-            // Picked from the clip for a four-cut that builds up: a strike to the side and a punch in front
-            // stance (arms, easy to hold), then a front kick and a side kick in profile. Strikes to the side
+            // Picked from the clip for a four-cut: a strike to the side and the closing ready stance facing
+            // the front (easy to hold), then a front kick and a side kick in profile. Strikes to the side
             // and profile kicks read clearly to the wall's 2D webcam; punches straight at it do not.
             seq.poses.Add(new PoomsaeSequence.KeyPose { label = "메주먹 내려치기 (hammer fist)", time = 6.67f, mode = PoomsaeSequence.Mode.Hold, leadIn = 1.0f });
-            seq.poses.Add(new PoomsaeSequence.KeyPose { label = "앞굽이 몸통지르기 (punch)", time = 14.13f, mode = PoomsaeSequence.Mode.Hold, leadIn = 0.9f });
+            seq.poses.Add(new PoomsaeSequence.KeyPose { label = "준비서기 (ready stance)", time = 40.10f, mode = PoomsaeSequence.Mode.Hold, leadIn = 1.2f });
             seq.poses.Add(new PoomsaeSequence.KeyPose { label = "앞차기 (front kick)", time = 11.23f, mode = PoomsaeSequence.Mode.Peak, leadIn = 0.8f, followThrough = 0.35f });
             seq.poses.Add(new PoomsaeSequence.KeyPose { label = "옆차기 (side kick)", time = 26.83f, mode = PoomsaeSequence.Mode.Peak, leadIn = 1.0f, followThrough = 0.35f, yawOffset = 90f });
             Directory.CreateDirectory(Folder);

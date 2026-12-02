@@ -265,7 +265,7 @@ MonoBehaviour:
   ghost: {fileID: 81849324}
   card: {fileID: 2024324552}
   startOnPlay: 1
-  autoAdvance: 1
+  autoAdvance: 0
   matchScore: 0.8
   matchSeconds: 0.6
   afterMatch: 1.5
@@ -1000,6 +1000,7 @@ GameObject:
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
+  - component: {fileID: 330585549}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1138,6 +1139,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DesktopPreviewCamera
   depth: 10
+--- !u!114 &330585549
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19dc66a55ac6c546bca47d7fdbc6ba1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GhostTestView
+  ghost: {fileID: 81849324}
+  eyeHeight: 1.62
+  view: 1
+  cycleSeconds: 10
 --- !u!1 &408171005
 GameObject:
   m_ObjectHideFlags: 0
