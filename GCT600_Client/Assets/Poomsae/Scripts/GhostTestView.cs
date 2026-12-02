@@ -33,7 +33,8 @@ public sealed class GhostTestView : MonoBehaviour
 
     private void Update()
     {
-        if (XRSettings.isDeviceActive || ghost == null || guide == null || cycleSeconds <= 0f) return;
+        // Only when the test guide runs the shots; the session flow paces them itself.
+        if (XRSettings.isDeviceActive || ghost == null || guide == null || !guide.isActiveAndEnabled || cycleSeconds <= 0f) return;
         if (ghost.Current != lastShot) { lastShot = ghost.Current; shownAt = Time.time; }
         if (Time.time - shownAt > cycleSeconds) guide.Show(ghost.Current + 1);
     }
@@ -69,7 +70,7 @@ public sealed class GhostTestView : MonoBehaviour
             case 2: pos = floor - right * 1.8f + Vector3.up * 1.1f; fov = 70f; break;
             case 3:                                                                          // the visitor's eyes, looking ahead and a bit down
                 pos = floor + Vector3.up * eyeHeight + fwd * 0.09f;
-                look = pos + fwd * 1f + Vector3.down * 0.45f;
+                look = pos + fwd * 1f + Vector3.down * 0.12f;
                 fov = 90f;
                 break;
             default: pos = floor + fwd * 0.85f - right * 1.1f + Vector3.up * 1.4f; fov = 80f; break; // between wall and visitor, off to the left
@@ -78,6 +79,13 @@ public sealed class GhostTestView : MonoBehaviour
         transform.LookAt(look);
         var cam = GetComponent<Camera>();
         if (cam != null) cam.fieldOfView = fov;
+    }
+
+    /// <summary>Call after the player's body changes (avatar choice).</summary>
+    public void RefreshPlayer()
+    {
+        if (ghost != null && ghost.player != null) playerRenderers = ghost.player.GetComponentsInChildren<Renderer>(true);
+        SetPlayerHidden(playerHidden);
     }
 
     private void SetPlayerHidden(bool hide)
@@ -94,8 +102,11 @@ public sealed class GhostTestView : MonoBehaviour
         var pose = ghost.Pose;
         int count = ghost.sequence != null ? ghost.sequence.poses.Count : 0;
         string[] names = { "", "front (wall)", "side", "first person", "three-quarter" };
-        string text = pose == null ? "No pose" :
-            $"<b>Shot {ghost.Current + 1} / {count}   {pose.label}</b>\n" +
+        var flow = FindFirstObjectByType<SessionFlow>();
+        string step = flow != null && flow.isActiveAndEnabled ? $"[{flow.Current}]  " : "";
+        string shot = ghost.Current >= 0 ? $"Shot {ghost.Current + 1} / {count}" : "Practice";
+        string text = pose == null ? step + "Ghost hidden" :
+            $"<b>{step}{shot}   {pose.label}</b>\n" +
             $"{(pose.mode == PoomsaeSequence.Mode.Hold ? "hold" : "kick (repeats)")}   {(ghost.AtPose ? "<color=#7CFC9A>at pose</color>" : "moving")}   " +
             $"match {ghost.Score:0.00}   speed {ghost.demoSpeed:0.0}\n" +
             $"<size=13>view: {names[Mathf.Clamp(view, 1, 4)]}    1 front  2 side  3 first person  4 3/4    H body  N next  [ ] speed</size>";

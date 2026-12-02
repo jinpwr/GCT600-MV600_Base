@@ -9,6 +9,10 @@ public sealed class PoomsaeSequence : ScriptableObject
 {
     public AnimationClip clip;
     public List<KeyPose> poses = new List<KeyPose>();
+    [Tooltip("Shown before the shots to teach the ghost's colours; no photo is taken.")]
+    public KeyPose practice = new KeyPose { label = "아래막기 (low block)", time = 3.97f, mode = Mode.Hold, leadIn = 1.0f };
+    [Tooltip("Pose the avatar figures stand in while visitors choose (준비 stance).")]
+    public float readyTime = 2.17f;
 
     public enum Mode
     {

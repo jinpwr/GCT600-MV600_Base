@@ -45,8 +45,10 @@ public sealed class InstructorGhost : MonoBehaviour
     public Color nearColor = new Color(1f, 0.85f, 0.2f);
     public Color onColor = new Color(0.25f, 1f, 0.45f);
 
+    /// <summary>Index of the shown pose in the sequence, or -1 (none, or a pose outside the shots).</summary>
     public int Current { get; private set; } = -1;
-    public PoomsaeSequence.KeyPose Pose => sequence != null && Current >= 0 && Current < sequence.poses.Count ? sequence.poses[Current] : null;
+    public PoomsaeSequence.KeyPose Pose => current;
+    private PoomsaeSequence.KeyPose current;
     /// <summary>Mean limb score now, 0..1 (legs only with webcam data).</summary>
     public float Score { get; private set; }
     /// <summary>Best Score over the last second (kicks are only on target for a moment).</summary>
@@ -91,18 +93,23 @@ public sealed class InstructorGhost : MonoBehaviour
             r.receiveShadows = false;
             ((SkinnedMeshRenderer)r).updateWhenOffscreen = true;
         }
-        block = new MaterialPropertyBlock();
         ApplyLook();
+        EnsureGraph();
+    }
 
+    // Also rebuilds after a script reload in Play mode, which drops the graph and other non-serialized state.
+    private bool EnsureGraph()
+    {
+        if (playable.IsValid()) return true;
+        if (sequence == null || sequence.clip == null || ghost == null) return false;
+        if (graph.IsValid()) graph.Destroy();
         graph = PlayableGraph.Create("InstructorGhost");
         graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
         var output = AnimationPlayableOutput.Create(graph, "ghost", ghost);
-        if (sequence != null && sequence.clip != null)
-        {
-            playable = AnimationClipPlayable.Create(graph, sequence.clip);
-            playable.SetApplyFootIK(false);
-            output.SetSourcePlayable(playable);
-        }
+        playable = AnimationClipPlayable.Create(graph, sequence.clip);
+        playable.SetApplyFootIK(false);
+        output.SetSourcePlayable(playable);
+        return true;
     }
 
     private void OnDestroy()
@@ -113,8 +120,16 @@ public sealed class InstructorGhost : MonoBehaviour
     /// <summary>Show key pose i of the sequence (the ghost demonstrates it, then holds or repeats it).</summary>
     public void ShowPose(int i)
     {
-        if (sequence == null || i < 0 || i >= sequence.poses.Count || !playable.IsValid()) return;
-        Current = i;
+        if (sequence == null || i < 0 || i >= sequence.poses.Count) return;
+        ShowPose(sequence.poses[i], i);
+    }
+
+    /// <summary>Show any pose of the sequence's clip, e.g. the practice pose (index -1 when not a shot).</summary>
+    public void ShowPose(PoomsaeSequence.KeyPose pose, int index = -1)
+    {
+        if (pose == null || !EnsureGraph()) return;
+        current = pose;
+        Current = index;
         measured = false;
         phase = Phase.Measure;
         opacity = 0f;
@@ -128,18 +143,20 @@ public sealed class InstructorGhost : MonoBehaviour
         {
             wallDir = Vector3.ProjectOnPlane(player.transform.forward, Vector3.up).normalized;
         }
-        SetClipTime(sequence.poses[i].time); // measure the pose itself first
+        SetClipTime(pose.time); // measure the pose itself first
     }
 
     public void Hide()
     {
         phase = Phase.Hidden;
+        current = null;
         Current = -1;
     }
 
     private void SetClipTime(float t)
     {
         clipTime = Mathf.Clamp(t, 0f, sequence.clip.length);
+        if (!EnsureGraph()) return;
         playable.SetTime(clipTime);
         playable.SetTime(clipTime); // twice: no root-motion delta between frames
         graph.Evaluate(0f);
@@ -267,7 +284,9 @@ public sealed class InstructorGhost : MonoBehaviour
 
     private void ApplyLook()
     {
-        if (renderers == null) return;
+        if (ghost == null) return;
+        renderers ??= ghost.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        block ??= new MaterialPropertyBlock();
         foreach (var r in renderers)
         {
             r.GetPropertyBlock(block);

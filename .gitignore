@@ -108,3 +108,6 @@ GCT600_Client/Assets/Resources/DevAgentSettings.asset*
 GCT600_Client/Assets/_Recovery/
 GCT600_Client/Assets/_Recovery.meta
 GCT600_Client/.utmp/
+
+# Noto Sans KR source (OFL; Windows 11 ships it). The built UI font asset is tracked.
+GCT600_Client/Assets/Poomsae/Fonts/NotoSansKR-VF.ttf*
